@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WiFiPay — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;--bg2:#111118;--bg3:#1a1a24;--bg4:#222230;
+  --accent:#7c6ef8;--accent2:#5b4ed6;--accent-glow:rgba(124,110,248,0.18);
+  --green:#22c97a;--green-bg:rgba(34,201,122,0.12);
+  --red:#f05a5a;--red-bg:rgba(240,90,90,0.12);
+  --amber:#f5a623;--amber-bg:rgba(245,166,35,0.12);
+  --text:#f0eefc;--text2:#9997b8;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --radius:14px;--radius-sm:8px;
+}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* PAGE STATES */
+#loginPage,#registerPage,#appPage{display:none}
+#loginPage.active,#registerPage.active,#appPage.active{display:block}
+
+/* AUTH PAGES */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem}
+.auth-box{
+  background:var(--bg2);border:0.5px solid var(--border2);
+  border-radius:20px;width:100%;max-width:420px;padding:2.5rem;
+  animation:fadeUp 0.3s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:2rem;justify-content:center}
+.auth-logo-icon{
+  width:48px;height:48px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-size:24px;color:#fff;box-shadow:0 0 24px var(--accent-glow);
+}
+.auth-logo-text{font-size:24px;font-weight:800;letter-spacing:-0.5px}
+.auth-logo-text span{color:var(--accent)}
+
+.auth-title{font-size:22px;font-weight:700;margin-bottom:4px}
+.auth-sub{font-size:14px;color:var(--text2);margin-bottom:1.8rem}
+
+.form-group{margin-bottom:1rem}
+label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em}
+.input-wrap{position:relative}
+.input-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--text2);pointer-events:none}
+input{
+  width:100%;padding:11px 14px 11px 38px;
+  background:var(--bg3);border:0.5px solid var(--border2);
+  border-radius:var(--radius-sm);color:var(--text);
+  font-family:'Syne',sans-serif;font-size:14px;outline:none;
+  transition:border-color 0.15s;
+}
+input:focus{border-color:var(--accent)}
+input.no-icon{padding-left:14px}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  width:100%;padding:12px;border-radius:var(--radius-sm);
+  border:0.5px solid var(--border2);background:var(--bg3);
+  color:var(--text2);font-family:'Syne',sans-serif;
+  font-size:15px;font-weight:600;cursor:pointer;
+  transition:all 0.15s;
+}
+.btn:hover{background:var(--bg4);color:var(--text)}
+.btn:active{transform:scale(0.98)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 18px var(--accent-glow);margin-top:4px}
+.btn.primary:hover{background:var(--accent2)}
+.btn i{font-size:18px}
+
+.auth-switch{text-align:center;margin-top:1.2rem;font-size:14px;color:var(--text2)}
+.auth-switch a{color:var(--accent);cursor:pointer;font-weight:600;text-decoration:none}
+.auth-switch a:hover{text-decoration:underline}
+
+.err-msg{
+  background:var(--red-bg);border:0.5px solid rgba(240,90,90,0.3);
+  color:var(--red);border-radius:var(--radius-sm);
+  padding:10px 14px;font-size:13px;margin-bottom:1rem;
+  display:none;align-items:center;gap:8px;
+}
+.err-msg.show{display:flex}
+
+/* DIVIDER */
+.divider{display:flex;align-items:center;gap:10px;margin:1rem 0;color:var(--text2);font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:0.5px;background:var(--border2)}
+
+/* ===== APP PAGE ===== */
+.app-wrap{max-width:900px;margin:0 auto;padding:2rem 1.25rem 4rem;position:relative;z-index:1}
+
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2.5rem;padding-bottom:1.5rem;border-bottom:0.5px solid var(--border)}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;box-shadow:0 0 18px var(--accent-glow)}
+.logo-text{font-size:20px;font-weight:800;letter-spacing:-0.5px}
+.logo-text span{color:var(--accent)}
+
+.user-bar{display:flex;align-items:center;gap:8px}
+.user-pill{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg3);border:0.5px solid var(--border2);
+  border-radius:30px;padding:6px 14px;font-size:14px;
+}
+.user-avatar{
+  width:26px;height:26px;border-radius:50%;
+  background:var(--accent);display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#fff;
+}
+.header-actions{display:flex;gap:8px;align-items:center}
+
+/* small btn */
+.sbtn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 14px;border-radius:var(--radius-sm);
+  border:0.5px solid var(--border2);background:var(--bg3);color:var(--text2);
+  font-family:'Syne',sans-serif;font-size:13px;font-weight:500;cursor:pointer;
+  transition:all 0.15s;
+}
+.sbtn:hover{background:var(--bg4);color:var(--text)}
+.sbtn:active{transform:scale(0.97)}
+.sbtn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 14px var(--accent-glow)}
+.sbtn.primary:hover{background:var(--accent2)}
+.sbtn.danger{border-color:rgba(240,90,90,0.3);color:var(--red)}
+.sbtn.danger:hover{background:var(--red-bg)}
+.sbtn i{font-size:16px}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:2rem}
+.stat-card{background:var(--bg3);border:0.5px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.2rem;transition:border-color 0.2s}
+.stat-card:hover{border-color:var(--border2)}
+.stat-label{font-size:12px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.stat-label i{font-size:14px}
+.stat-val{font-family:'DM Mono',monospace;font-size:22px;font-weight:500}
+.stat-val.green{color:var(--green)}
+.stat-val.red{color:var(--red)}
+.stat-val.amber{color:var(--amber)}
+
+/* TOOLBAR */
+.toolbar{display:flex;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap;align-items:center}
+.toolbar-left{display:flex;gap:8px;flex:1;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:180px}
+.search-wrap i{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--text2);pointer-events:none}
+.search-wrap input{padding-left:34px;width:100%}
+
+.filter-tabs{display:flex;gap:4px;background:var(--bg3);border:0.5px solid var(--border);border-radius:var(--radius-sm);padding:3px}
+.tab-btn{padding:6px 12px;border-radius:6px;background:transparent;color:var(--text2);font-family:'Syne',sans-serif;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all 0.15s}
+.tab-btn.active{background:var(--bg4);color:var(--text)}
+
+/* TABLE */
+.table-wrap{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--bg3);border-bottom:0.5px solid var(--border)}
+th{padding:11px 16px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text2);text-align:left}
+tbody tr{border-bottom:0.5px solid var(--border);transition:background 0.15s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--bg3)}
+td{padding:13px 16px;font-size:14px}
+td.name{font-weight:600;color:var(--text)}
+td.amount{font-family:'DM Mono',monospace;font-weight:500}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.badge i{font-size:11px}
+.badge.paid{background:var(--green-bg);color:var(--green)}
+.badge.unpaid{background:var(--amber-bg);color:var(--amber)}
+.badge.overdue{background:var(--red-bg);color:var(--red)}
+
+.empty{padding:4rem 1rem;text-align:center;color:var(--text2)}
+.empty i{font-size:48px;opacity:0.3;margin-bottom:12px;display:block}
+.empty p{font-size:15px}
+.empty small{font-size:13px;opacity:0.6}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity 0.2s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:0.5px solid var(--border2);border-radius:18px;width:100%;max-width:460px;padding:2rem;transform:translateY(16px);transition:transform 0.2s}
+.overlay.open .modal{transform:translateY(0)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.modal-title{font-size:18px;font-weight:700}
+.close-btn{width:30px;height:30px;border-radius:8px;background:var(--bg3);border:0.5px solid var(--border);color:var(--text2);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer}
+.close-btn:hover{background:var(--bg4);color:var(--text)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal input,.modal select{padding:10px 14px;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-family:'Syne',sans-serif;font-size:14px;outline:none;width:100%;transition:border-color 0.15s}
+.modal input:focus,.modal select:focus{border-color:var(--accent)}
+select option{background:var(--bg3)}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:1.5rem}
+.modal label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em}
+.modal .form-group{margin-bottom:1rem}
+
+/* DUE SOON */
+.due-soon{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;background:var(--amber-bg);color:var(--amber);padding:2px 7px;border-radius:10px;margin-left:6px;vertical-align:middle}
+
+/* ACTIONS */
+.actions{display:flex;gap:4px}
+.act-btn{width:30px;height:30px;border-radius:6px;background:transparent;border:0.5px solid var(--border);color:var(--text2);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;transition:all 0.15s}
+.act-btn:hover{background:var(--bg4);color:var(--text)}
+.act-btn.pay:hover{border-color:rgba(34,201,122,0.3);color:var(--green);background:var(--green-bg)}
+.act-btn.del:hover{border-color:rgba(240,90,90,0.3);color:var(--red);background:var(--red-bg)}
+
+/* NOTIF */
+.notif-bar{position:fixed;top:1rem;right:1rem;background:var(--bg3);border:0.5px solid var(--accent);border-radius:var(--radius-sm);padding:12px 16px;font-size:14px;display:flex;align-items:center;gap:8px;z-index:999;transform:translateX(120%);transition:transform 0.3s;max-width:300px}
+.notif-bar.show{transform:translateX(0)}
+.notif-bar i{color:var(--green);font-size:18px}
+
+/* USER LIST MODAL */
+.user-list{margin-bottom:1rem}
+.user-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg3);border:0.5px solid var(--border);border-radius:var(--radius-sm);margin-bottom:6px}
+.user-item-name{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.user-item-role{font-size:11px;color:var(--accent);background:var(--accent-glow);padding:2px 8px;border-radius:10px}
+
+@media(max-width:600px){
+  .form-row{grid-template-columns:1fr}
+  th:nth-child(3),td:nth-child(3),th:nth-child(5),td:nth-child(5){display:none}
+  .stat-val{font-size:18px}
+  .header-actions{gap:4px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div id="loginPage">
+<div class="auth-wrap">
+<div class="auth-box">
+  <div class="auth-logo">
+    <div class="auth-logo-icon"><i class="ti ti-wifi" aria-hidden="true"></i></div>
+    <div class="auth-logo-text">WiFi<span>Pay</span></div>
+  </div>
+  <div class="auth-title">Selamat Datang</div>
+  <div class="auth-sub">Masuk ke akun kamu untuk melanjutkan</div>
+  <div class="err-msg" id="loginErr"><i class="ti ti-alert-circle"></i><span id="loginErrMsg">Username atau password salah.</span></div>
+  <div class="form-group">
+    <label>Username</label>
+    <div class="input-wrap">
+      <i class="ti ti-user" aria-hidden="true"></i>
+      <input type="text" id="loginUser" placeholder="Masukkan username" autocomplete="username">
+    </div>
+  </div>
+  <div class="form-group">
+    <label>Password</label>
+    <div class="input-wrap">
+      <i class="ti ti-lock" aria-hidden="true"></i>
+      <input type="password" id="loginPass" placeholder="Masukkan password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+  </div>
+  <button class="btn primary" onclick="doLogin()"><i class="ti ti-login" aria-hidden="true"></i> Masuk</button>
+  <div class="auth-switch">Belum punya akun? <a onclick="showPage('register')">Daftar sekarang</a></div>
+</div>
+</div>
+</div>
+
+<!-- ===== REGISTER PAGE ===== -->
+<div id="registerPage">
+<div class="auth-wrap">
+<div class="auth-box">
+  <div class="auth-logo">
+    <div class="auth-logo-icon"><i class="ti ti-wifi" aria-hidden="true"></i></div>
+    <div class="auth-logo-text">WiFi<span>Pay</span></div>
+  </div>
+  <div class="auth-title">Buat Akun Baru</div>
+  <div class="auth-sub">Data tersimpan terpisah untuk setiap akun</div>
+  <div class="err-msg" id="regErr"><i class="ti ti-alert-circle"></i><span id="regErrMsg">Terjadi kesalahan.</span></div>
+  <div class="form-group">
+    <label>Nama Lengkap</label>
+    <div class="input-wrap">
+      <i class="ti ti-id-badge" aria-hidden="true"></i>
+      <input type="text" id="regName" placeholder="cth. Budi Admin">
+    </div>
+  </div>
+  <div class="form-group">
+    <label>Username</label>
+    <div class="input-wrap">
+      <i class="ti ti-user" aria-hidden="true"></i>
+      <input type="text" id="regUser" placeholder="cth. budi123" autocomplete="username">
+    </div>
+  </div>
+  <div class="form-group">
+    <label>Password</label>
+    <div class="input-wrap">
+      <i class="ti ti-lock" aria-hidden="true"></i>
+      <input type="password" id="regPass" placeholder="Minimal 4 karakter" autocomplete="new-password">
+    </div>
+  </div>
+  <div class="form-group">
+    <label>Konfirmasi Password</label>
+    <div class="input-wrap">
+      <i class="ti ti-lock-check" aria-hidden="true"></i>
+      <input type="password" id="regPass2" placeholder="Ulangi password" onkeydown="if(event.key==='Enter')doRegister()">
+    </div>
+  </div>
+  <button class="btn primary" onclick="doRegister()"><i class="ti ti-user-plus" aria-hidden="true"></i> Daftar</button>
+  <div class="auth-switch">Sudah punya akun? <a onclick="showPage('login')">Masuk di sini</a></div>
+</div>
+</div>
+</div>
+
+<!-- ===== APP PAGE ===== -->
+<div id="appPage">
+<div class="app-wrap">
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon"><i class="ti ti-wifi" aria-hidden="true"></i></div>
+      <div class="logo-text">Wifian<span>solution</span></div>
+    </div>
+    <div class="header-actions">
+      <div class="user-pill">
+        <div class="user-avatar" id="userAvatar"></div>
+        <span id="userNameDisplay"></span>
+      </div>
+      <button class="sbtn" onclick="exportCSV()"><i class="ti ti-download" aria-hidden="true"></i> Export</button>
+      <button class="sbtn primary" onclick="openModal()"><i class="ti ti-plus" aria-hidden="true"></i> Tambah</button>
+      <button class="sbtn danger" onclick="doLogout()" title="Keluar"><i class="ti ti-logout" aria-hidden="true"></i></button>
+    </div>
+  </header>
+
+  <div class="stats" id="statsGrid"></div>
+
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="search-wrap">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="text" id="searchInput" placeholder="Cari nama / paket..." oninput="render()">
+      </div>
+      <div class="filter-tabs">
+        <button class="tab-btn active" onclick="setFilter(this,'all')">Semua</button>
+        <button class="tab-btn" onclick="setFilter(this,'unpaid')">Belum</button>
+        <button class="tab-btn" onclick="setFilter(this,'paid')">Lunas</button>
+        <button class="tab-btn" onclick="setFilter(this,'overdue')">Telat</button>
+      </div>
+    </div>
+    <button class="sbtn danger" onclick="clearPaid()"><i class="ti ti-trash" aria-hidden="true"></i> Hapus Lunas</button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Nama</th>
+          <th>Paket</th>
+          <th>Jumlah</th>
+          <th>Jatuh Tempo</th>
+          <th>Periode</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <div class="empty" id="emptyState" style="display:none">
+      <i class="ti ti-wifi-off" aria-hidden="true"></i>
+      <p>Belum ada catatan pembayaran</p>
+      <small>Klik tombol Tambah untuk menambahkan tagihan baru</small>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="overlay" id="overlay" onclick="closeOnBg(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Tambah Tagihan</div>
+      <button class="close-btn" onclick="closeModal()"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+    <div class="form-group"><label>Nama Pelanggan</label><input type="text" id="f_name" placeholder="cth. Budi Santoso"></div>
+    <div class="form-group"><label>Paket / Keterangan</label><input type="text" id="f_package" placeholder="cth. Paket 10 Mbps"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Jumlah (Rp)</label><input type="number" id="f_amount" placeholder="150000"></div>
+      <div class="form-group"><label>Jatuh Tempo</label><input type="date" id="f_due"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Periode</label>
+        <select id="f_period"><option>Bulanan</option><option>3 Bulanan</option><option>Tahunan</option><option>Custom</option></select>
+      </div>
+      <div class="form-group"><label>Status</label>
+        <select id="f_status"><option value="unpaid">Belum Bayar</option><option value="paid">Lunas</option><option value="overdue">Telat</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label>Catatan (opsional)</label><input type="text" id="f_note" placeholder="cth. Transfer BCA"></div>
+    <div class="modal-footer">
+      <button class="sbtn" onclick="closeModal()">Batal</button>
+      <button class="sbtn primary" onclick="saveEntry()" id="saveBtn"><i class="ti ti-check" aria-hidden="true"></i> Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIF -->
+<div class="notif-bar" id="notifBar">
+  <i class="ti ti-circle-check" aria-hidden="true"></i>
+  <span id="notifMsg">Berhasil!</span>
+</div>
+
+<script>
+// ===== AUTH SYSTEM =====
+// Users stored as: wifipay_users = [{username, name, passHash}]
+// Data stored as: wifipay_data_{username} = [...]
+// Session: wifipay_session = {username, name}
+
+function hashPass(p) {
+  // Simple hash (for demo; in production use bcrypt/server-side)
+  let h = 0;
+  for (let i = 0; i < p.length; i++) { h = Math.imul(31, h) + p.charCodeAt(i) | 0; }
+  return h.toString(16);
+}
+
+function getUsers() { return JSON.parse(localStorage.getItem('wifipay_users') || '[]'); }
+function saveUsers(u) { localStorage.setItem('wifipay_users', JSON.stringify(u)); }
+function getSession() { return JSON.parse(sessionStorage.getItem('wifipay_session') || 'null'); }
+function setSession(s) { sessionStorage.setItem('wifipay_session', JSON.stringify(s)); }
+function clearSession() { sessionStorage.removeItem('wifipay_session'); }
+
+function getUserData(username) {
+  return JSON.parse(localStorage.getItem('wifipay_data_' + username) || '[]');
+}
+function saveUserData(username, d) {
+  localStorage.setItem('wifipay_data_' + username, JSON.stringify(d));
+}
+
+function showPage(page) {
+  ['loginPage','registerPage','appPage'].forEach(p => document.getElementById(p).classList.remove('active'));
+  document.getElementById(page + 'Page').classList.add('active');
+  hideErrs();
+}
+
+function hideErrs() {
+  document.getElementById('loginErr').classList.remove('show');
+  document.getElementById('regErr').classList.remove('show');
+}
+
+function showErr(id, msg) {
+  document.getElementById(id).classList.add('show');
+  document.getElementById(id.replace('Err','ErrMsg')).textContent = msg;
+}
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim().toLowerCase();
+  const p = document.getElementById('loginPass').value;
+  if (!u || !p) { showErr('loginErr', 'Username dan password wajib diisi.'); return; }
+  const users = getUsers();
+  const found = users.find(x => x.username === u && x.passHash === hashPass(p));
+  if (!found) { showErr('loginErr', 'Username atau password salah.'); return; }
+  setSession({ username: found.username, name: found.name });
+  initApp(found);
+}
+
+function doRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const u = document.getElementById('regUser').value.trim().toLowerCase();
+  const p = document.getElementById('regPass').value;
+  const p2 = document.getElementById('regPass2').value;
+  if (!name || !u || !p) { showErr('regErr', 'Semua field wajib diisi.'); return; }
+  if (u.length < 3) { showErr('regErr', 'Username minimal 3 karakter.'); return; }
+  if (p.length < 4) { showErr('regErr', 'Password minimal 4 karakter.'); return; }
+  if (p !== p2) { showErr('regErr', 'Konfirmasi password tidak cocok.'); return; }
+  const users = getUsers();
+  if (users.find(x => x.username === u)) { showErr('regErr', 'Username sudah dipakai, coba yang lain.'); return; }
+  users.push({ username: u, name, passHash: hashPass(p) });
+  saveUsers(users);
+  setSession({ username: u, name });
+  initApp({ username: u, name });
+  showNotif('Akun berhasil dibuat! Selamat datang 🎉');
+}
+
+function doLogout() {
+  if (!confirm('Yakin ingin keluar?')) return;
+  clearSession();
+  showPage('login');
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+}
+
+// ===== APP =====
+let currentUser = null;
+let data = [];
+let editId = null;
+let currentFilter = 'all';
+
+const fmt = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+const fmtDate = d => d ? new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}) : '-';
+const today = () => new Date().toISOString().slice(0,10);
+
+function initApp(user) {
+  currentUser = user;
+  data = getUserData(user.username);
+  document.getElementById('userNameDisplay').textContent = user.name;
+  document.getElementById('userAvatar').textContent = user.name.charAt(0).toUpperCase();
+  showPage('app');
+  currentFilter = 'all';
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===0));
+  const si = document.getElementById('searchInput');
+  if (si) si.value = '';
+  render();
+}
+
+function save() { saveUserData(currentUser.username, data); }
+
+function getStatus(e) {
+  if (e.status === 'paid') return 'paid';
+  if (!e.due) return e.status;
+  return e.due < today() ? 'overdue' : e.status;
+}
+
+function dueSoon(due) {
+  if (!due) return false;
+  const d = new Date(due+'T00:00:00'), t = new Date(); t.setHours(0,0,0,0);
+  const diff = (d - t) / 86400000;
+  return diff >= 0 && diff <= 5;
+}
+
+function render() {
+  const q = (document.getElementById('searchInput')?.value||'').toLowerCase();
+  let rows = data.filter(e => {
+    const s = getStatus(e);
+    const mq = !q || e.name.toLowerCase().includes(q) || (e.package||'').toLowerCase().includes(q);
+    const mf = currentFilter === 'all' || s === currentFilter;
+    return mq && mf;
+  });
+  const order = {overdue:0,unpaid:1,paid:2};
+  rows.sort((a,b) => {
+    const sa=order[getStatus(a)]??3, sb=order[getStatus(b)]??3;
+    if(sa!==sb) return sa-sb;
+    return (a.due||'').localeCompare(b.due||'');
+  });
+  const tbody = document.getElementById('tableBody');
+  if (rows.length === 0) {
+    tbody.innerHTML='';
+    document.getElementById('emptyState').style.display='block';
+  } else {
+    document.getElementById('emptyState').style.display='none';
+    tbody.innerHTML = rows.map(e => {
+      const st = getStatus(e);
+      const badge = {
+        paid:'<span class="badge paid"><i class="ti ti-check"></i>Lunas</span>',
+        unpaid:'<span class="badge unpaid"><i class="ti ti-clock"></i>Belum</span>',
+        overdue:'<span class="badge overdue"><i class="ti ti-alert-triangle"></i>Telat</span>',
+      }[st]||'';
+      const ds = dueSoon(e.due)&&st!=='paid' ? '<span class="due-soon">⚡ Segera</span>':'';
+      const payBtn = st!=='paid' ? `<button class="act-btn pay" title="Tandai Lunas" onclick="markPaid('${e.id}')"><i class="ti ti-check"></i></button>`:'';
+      return `<tr>
+        <td class="name">${e.name}${ds}</td>
+        <td style="color:var(--text2)">${e.package||'-'}${e.note?`<br><small style="font-size:11px;opacity:0.5">${e.note}</small>`:''}</td>
+        <td class="amount">${e.amount?fmt(e.amount):'-'}</td>
+        <td style="font-family:'DM Mono',monospace;font-size:13px">${fmtDate(e.due)}</td>
+        <td><span style="font-size:12px;color:var(--text2)">${e.period||'-'}</span></td>
+        <td>${badge}</td>
+        <td><div class="actions">
+          ${payBtn}
+          <button class="act-btn" title="Edit" onclick="editEntry('${e.id}')"><i class="ti ti-pencil"></i></button>
+          <button class="act-btn del" title="Hapus" onclick="deleteEntry('${e.id}')"><i class="ti ti-trash"></i></button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  }
+  renderStats();
+}
+
+function renderStats() {
+  const paid=data.filter(e=>getStatus(e)==='paid').length;
+  const unpaid=data.filter(e=>getStatus(e)==='unpaid').length;
+  const overdue=data.filter(e=>getStatus(e)==='overdue').length;
+  const totalRp=data.filter(e=>getStatus(e)!=='paid').reduce((s,e)=>s+(Number(e.amount)||0),0);
+  document.getElementById('statsGrid').innerHTML=`
+    <div class="stat-card"><div class="stat-label"><i class="ti ti-users"></i> Total</div><div class="stat-val">${data.length}</div></div>
+    <div class="stat-card"><div class="stat-label"><i class="ti ti-clock"></i> Belum Bayar</div><div class="stat-val amber">${unpaid}</div></div>
+    <div class="stat-card"><div class="stat-label"><i class="ti ti-alert-triangle"></i> Telat</div><div class="stat-val red">${overdue}</div></div>
+    <div class="stat-card"><div class="stat-label"><i class="ti ti-check"></i> Lunas</div><div class="stat-val green">${paid}</div></div>
+    <div class="stat-card"><div class="stat-label"><i class="ti ti-coin"></i> Total Tagihan</div><div class="stat-val" style="font-size:16px">${fmt(totalRp)}</div></div>
+  `;
+}
+
+function setFilter(el,f) {
+  currentFilter=f;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active'); render();
+}
+
+function openModal(reset=true) {
+  if(reset){
+    editId=null;
+    document.getElementById('modalTitle').textContent='Tambah Tagihan';
+    document.getElementById('saveBtn').innerHTML='<i class="ti ti-check"></i> Simpan';
+    ['f_name','f_package','f_amount','f_note'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('f_due').value='';
+    document.getElementById('f_period').value='Bulanan';
+    document.getElementById('f_status').value='unpaid';
+  }
+  document.getElementById('overlay').classList.add('open');
+}
+function closeModal(){document.getElementById('overlay').classList.remove('open')}
+function closeOnBg(e){if(e.target===document.getElementById('overlay'))closeModal()}
+
+function saveEntry(){
+  const name=document.getElementById('f_name').value.trim();
+  if(!name){document.getElementById('f_name').focus();return}
+  const entry={
+    id:editId||Date.now().toString(),name,
+    package:document.getElementById('f_package').value.trim(),
+    amount:document.getElementById('f_amount').value,
+    due:document.getElementById('f_due').value,
+    period:document.getElementById('f_period').value,
+    status:document.getElementById('f_status').value,
+    note:document.getElementById('f_note').value.trim(),
+    created:editId?(data.find(d=>d.id===editId)||{}).created:Date.now()
+  };
+  if(editId){const i=data.findIndex(d=>d.id===editId);if(i>-1)data[i]=entry}
+  else data.push(entry);
+  save();render();closeModal();
+  showNotif(editId?'Data berhasil diperbarui!':'Tagihan berhasil ditambahkan!');
+}
+
+function editEntry(id){
+  const e=data.find(d=>d.id===id);if(!e)return;
+  editId=id;
+  document.getElementById('modalTitle').textContent='Edit Tagihan';
+  document.getElementById('saveBtn').innerHTML='<i class="ti ti-refresh"></i> Update';
+  document.getElementById('f_name').value=e.name;
+  document.getElementById('f_package').value=e.package||'';
+  document.getElementById('f_amount').value=e.amount||'';
+  document.getElementById('f_due').value=e.due||'';
+  document.getElementById('f_period').value=e.period||'Bulanan';
+  document.getElementById('f_status').value=e.status||'unpaid';
+  document.getElementById('f_note').value=e.note||'';
+  openModal(false);
+}
+
+function markPaid(id){
+  const e=data.find(d=>d.id===id);if(!e)return;
+  e.status='paid';e.paidAt=today();
+  save();render();showNotif('Pembayaran ditandai lunas! ✓');
+}
+
+function deleteEntry(id){
+  if(!confirm('Yakin hapus tagihan ini?'))return;
+  data=data.filter(d=>d.id!==id);
+  save();render();showNotif('Tagihan dihapus.');
+}
+
+function clearPaid(){
+  const n=data.filter(e=>getStatus(e)==='paid').length;
+  if(n===0){showNotif('Tidak ada tagihan lunas.');return}
+  if(!confirm(`Hapus ${n} tagihan lunas?`))return;
+  data=data.filter(e=>getStatus(e)!=='paid');
+  save();render();showNotif(`${n} tagihan lunas dihapus.`);
+}
+
+function exportCSV(){
+  const header='Nama,Paket,Jumlah,Jatuh Tempo,Periode,Status,Catatan\n';
+  const rows=data.map(e=>[e.name,e.package||'',e.amount||'',e.due||'',e.period||'',getStatus(e),e.note||''].map(v=>`"${v}"`).join(',')).join('\n');
+  const blob=new Blob([header+rows],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='wifipay-'+currentUser.username+'.csv';a.click();
+  showNotif('Data diekspor!');
+}
+
+let notifTimer;
+function showNotif(msg){
+  const bar=document.getElementById('notifBar');
+  document.getElementById('notifMsg').textContent=msg;
+  bar.classList.add('show');
+  clearTimeout(notifTimer);
+  notifTimer=setTimeout(()=>bar.classList.remove('show'),3000);
+}
+
+// ===== INIT =====
+(function(){
+  // Create default admin if no users exist
+  const users = getUsers();
+  if (users.length === 0) {
+    users.push({ username: 'admin', name: 'Administrator', passHash: hashPass('admin123') });
+    saveUsers(users);
+  }
+
+  const session = getSession();
+  if (session) {
+    const users = getUsers();
+    const found = users.find(x => x.username === session.username);
+    if (found) { initApp(found); return; }
+  }
+  showPage('login');
+})();
+</script>
+</body>
+</html>
